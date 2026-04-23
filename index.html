@@ -173,6 +173,29 @@ yesBtn.addEventListener("click", () => {
     mainContent.style.display = "none";
     successScreen.style.display = "block";
 });
+// detect touch device
+const isMobile = 'ontouchstart' in window;
+
+if (isMobile) {
+    noBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+
+        const containerRect = container.getBoundingClientRect();
+
+        const maxX = containerRect.width - noBtn.offsetWidth;
+        const maxY = containerRect.height - noBtn.offsetHeight;
+
+        const newX = Math.random() * maxX;
+        const newY = Math.random() * maxY;
+
+        noBtn.style.transform = `translate(${newX - maxX/2}px, ${newY - maxY/2}px)`;
+
+        // optional vibration
+        if (navigator.vibrate) {
+            navigator.vibrate(40);
+        }
+    });
+}
 </script>
 
 </body>
