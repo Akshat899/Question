@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Question...</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, #0f0f0f, #000);
+    font-family: 'Unbounded', sans-serif;
+    color: #eaeaea;
+    overflow: hidden;
+}
+
+/* Ambient border glow */
+.container {
+    position: relative;
+    text-align: center;
+    padding: 50px 30px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    width: 90%;
+    max-width: 520px;
+}
+
+/* subtle animated glow */
+.container::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 24px;
+    background: linear-gradient(120deg, #666, #aaa, #444, #bbb);
+    filter: blur(12px);
+    opacity: 0.4;
+    z-index: -1;
+    animation: glowMove 6s linear infinite;
+}
+
+@keyframes glowMove {
+    0% { background-position: 0% }
+    100% { background-position: 200% }
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    margin-bottom: 50px;
+}
+
+/* Buttons area */
+.buttons {
+    position: relative;
+    height: 140px;
+}
+
+/* Buttons */
+button {
+    padding: 14px 30px;
+    border-radius: 40px;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: transform 0.2s ease;
+    position: absolute;
+}
+
+/* YES */
+#yesBtn {
+    left: 20%;
+    background: linear-gradient(135deg, #d4d4d4, #888);
+    color: black;
+    box-shadow: 0 0 15px rgba(255,255,255,0.4);
+}
+
+/* NO */
+#noBtn {
+    left: 60%;
+    background: rgba(255,255,255,0.07);
+    color: #bbb;
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+}
+
+/* Success */
+.success {
+    display: none;
+    text-align: center;
+    font-size: 1.8rem;
+}
+
+@media (max-width: 600px) {
+    h1 { font-size: 1.5rem; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container" id="mainContent">
+    <h1>Would you want to go out with me today?</h1>
+    <div class="buttons">
+        <button id="yesBtn">Yes</button>
+        <button id="noBtn">No</button>
+    </div>
+</div>
+
+<div class="container success" id="successScreen">
+    💖 Good choice. See you soon. 💖
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const mainContent = document.getElementById("mainContent");
+const successScreen = document.getElementById("successScreen");
+
+let scale = 1;
+
+/* YES grows every 5 sec */
+setInterval(() => {
+    scale += 0.2;
+    yesBtn.style.transform = `scale(${scale})`;
+}, 5000);
+
+/* NO button avoids cursor smoothly */
+const container = document.querySelector(".buttons");
+
+let offsetX = 0;
+let offsetY = 0;
+
+container.addEventListener("mousemove", (e) => {
+    const rect = noBtn.getBoundingClientRect();
+
+    const btnX = rect.left + rect.width / 2;
+    const btnY = rect.top + rect.height / 2;
+
+    const distX = e.clientX - btnX;
+    const distY = e.clientY - btnY;
+
+    const distance = Math.sqrt(distX * distX + distY * distY);
+
+    const trigger = 100;
+
+    if (distance < trigger) {
+        offsetX -= distX * 0.2;
+        offsetY -= distY * 0.2;
+
+        /* clamp movement inside container */
+        offsetX = Math.max(-80, Math.min(80, offsetX));
+        offsetY = Math.max(-60, Math.min(60, offsetY));
+
+        noBtn.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    }
+});
+
+/* YES click */
+yesBtn.addEventListener("click", () => {
+    mainContent.style.display = "none";
+    successScreen.style.display = "block";
+});
+</script>
+
+</body>
+</html>
